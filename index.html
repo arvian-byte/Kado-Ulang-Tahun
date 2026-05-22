@@ -1,0 +1,882 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ada Sesuatu Untukmu 🎁</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Poppins:wght@300;400;500;600&family=Dancing+Script:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pink:#f4a7b9; --pink-l:#fde8ef; --pink-d:#e07a95;
+  --peach:#f9c4a0; --peach-l:#fef0e6;
+  --cream:#fdf6f0; --white:#ffffff;
+  --txt:#3d2b2b; --txt-m:#7a5c5c;
+  --sh:rgba(180,120,120,.15); --sh2:rgba(180,120,120,.28);
+  --box:#e8637d; --box-d:#c04868; --box-l:#f08090;
+  --rib:#ffd700; --rib-d:#e6b800;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html,body{height:100%;font-family:'Poppins',sans-serif;background:var(--cream);color:var(--txt);overflow-x:hidden}
+
+/* ─── PAGES ─── */
+.page{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s ease,transform .5s ease;overflow:hidden}
+.page.hidden{opacity:0;pointer-events:none;transform:scale(.97)}
+.page.active{opacity:1;pointer-events:all;transform:scale(1)}
+
+/* ─── LANDING ─── */
+#p-land{background:linear-gradient(135deg,#fde8ef 0%,#fef0e6 50%,#fde8ef 100%)}
+#p-land::before{content:'';position:absolute;inset:0;background-image:radial-gradient(circle,rgba(244,167,185,.35) 1.5px,transparent 1.5px);background-size:38px 38px;animation:bgMove 8s linear infinite;pointer-events:none}
+@keyframes bgMove{to{background-position:38px 38px}}
+
+.land-greeting{font-family:'Dancing Script',cursive;font-size:clamp(22px,5vw,42px);color:var(--pink-d);margin-bottom:36px;text-align:center;opacity:0;animation:fadeD .9s ease .3s forwards;z-index:2;position:relative}
+@keyframes fadeD{from{opacity:0;transform:translateY(-18px)}to{opacity:1;transform:none}}
+@keyframes fadeU{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+/* ─── GIFT BOX ─── */
+#gbox-wrap{position:relative;cursor:pointer;z-index:10;opacity:0;animation:fadeU .9s ease .6s forwards;user-select:none}
+.gbox{position:relative;width:180px;margin:0 auto;transition:transform 0.3s ease;}
+.gbox.wobble{animation:wobbleBox .65s ease}
+@keyframes wobbleBox{
+  0%,100%{transform:rotate(0) scale(1)}
+  15%{transform:rotate(-7deg) scale(1.06)}
+  30%{transform:rotate(7deg) scale(1.06)}
+  50%{transform:rotate(-4deg) scale(1.03)}
+  65%{transform:rotate(4deg) scale(1.03)}
+  80%{transform:rotate(-1.5deg) scale(1.01)}
+}
+/* Lid */
+.gbox-lid{
+  position:relative;left:-10px;width:200px;height:56px;
+  background:linear-gradient(135deg,var(--box-l),var(--box),var(--box-d));
+  border-radius:10px;
+  box-shadow:0 4px 18px rgba(200,80,100,.35);
+  transform-origin:50% 0%;
+  transition:transform .85s cubic-bezier(.34,1.56,.64,1);
+  z-index:3;overflow:hidden
+}
+.gbox-lid::before{content:'';position:absolute;inset:0;background:linear-gradient(to bottom,rgba(255,255,255,.28),transparent)}
+.gbox-lid::after{content:'';position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:0;width:22px;background:linear-gradient(90deg,var(--rib-d),var(--rib),var(--rib-d))}
+.lid-bow{position:absolute;top:-26px;left:50%;transform:translateX(-50%);font-size:40px;z-index:5;filter:drop-shadow(0 3px 6px rgba(200,80,100,.4));transition:transform .85s cubic-bezier(.34,1.56,.64,1),opacity .4s ease}
+/* Body */
+.gbox-body{
+  position:relative;width:180px;height:140px;
+  background:linear-gradient(135deg,var(--box-l),var(--box) 45%,var(--box-d));
+  border-radius:6px 6px 14px 14px;
+  box-shadow:0 20px 60px rgba(200,80,100,.4),0 8px 24px rgba(200,80,100,.2);
+  overflow:hidden
+}
+.gbox-body::before{content:'';position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:0;width:22px;background:linear-gradient(90deg,var(--rib-d),var(--rib),var(--rib-d))}
+.gbox-body::after{content:'';position:absolute;inset:0 0 60% 0;background:linear-gradient(to bottom,rgba(255,255,255,.25),transparent)}
+/* Body ribbon horizontal */
+.body-rib-h{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:22px;background:linear-gradient(to bottom,var(--rib-d),var(--rib),var(--rib-d));z-index:1}
+
+/* Sparkles around box */
+.sp{position:absolute;pointer-events:none;font-size:20px;animation:sparkle 3.2s ease-in-out infinite}
+@keyframes sparkle{0%,100%{opacity:.25;transform:scale(.7) rotate(0)}50%{opacity:1;transform:scale(1.3) rotate(180deg)}}
+.sp1{top:-30px;left:-40px;animation-delay:0s}
+.sp2{top:-20px;right:-40px;animation-delay:.8s}
+.sp3{bottom:20px;left:-50px;animation-delay:1.6s}
+.sp4{bottom:10px;right:-45px;animation-delay:2.4s}
+
+/* Open state */
+.gbox.opening .gbox-lid{transform:rotateX(-150deg) translateY(-8px)}
+.gbox.opening .lid-bow{transform:translateX(-50%) translateY(-70px) rotate(-22deg);opacity:0}
+
+.land-hint{margin-top:28px;font-family:'Dancing Script',cursive;font-size:20px;color:var(--pink-d);text-align:center;opacity:0;animation:fadeU .9s ease 1.3s forwards;position:relative;z-index:2}
+.land-hint.hide{opacity:0!important;transition:opacity .3s}
+
+/* Floating emojis background */
+.fly-e{position:fixed;pointer-events:none;font-size:16px;opacity:0;animation:flyUp linear infinite;z-index:1}
+@keyframes flyUp{0%{opacity:0;transform:translateY(105vh) rotate(0)}10%{opacity:.6}90%{opacity:.6}100%{opacity:0;transform:translateY(-120px) rotate(360deg)}}
+
+/* ─── INSIDE PAGE ─── */
+#p-inside{
+  background:radial-gradient(ellipse at 50% 30%,#5a3018 0%,#2a1508 60%,#1a0d04 100%);
+  justify-content:flex-start;overflow-y:auto;position:fixed
+}
+
+/* Box rim at top */
+.box-rim{
+  position:sticky;top:0;width:100%;height:64px;z-index:20;flex-shrink:0;
+  background:linear-gradient(135deg,var(--box-l),var(--box),var(--box-d));
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 30px rgba(0,0,0,.5)
+}
+.box-rim::before{content:'';position:absolute;left:50%;transform:translateX(-50%);width:22px;height:100%;background:linear-gradient(90deg,var(--rib-d),var(--rib),var(--rib-d))}
+.box-rim::after{content:'';position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);height:22px;background:linear-gradient(to bottom,var(--rib-d),var(--rib),var(--rib-d))}
+.bow-rim{font-size:34px;z-index:5;position:relative;filter:drop-shadow(0 2px 5px rgba(0,0,0,.4))}
+
+/* Walls shadow */
+#p-inside::before{content:'';position:fixed;top:64px;left:0;bottom:0;width:56px;background:linear-gradient(to right,rgba(10,5,2,.8),transparent);pointer-events:none;z-index:10}
+#p-inside::after{content:'';position:fixed;top:64px;right:0;bottom:0;width:56px;background:linear-gradient(to left,rgba(10,5,2,.8),transparent);pointer-events:none;z-index:10}
+
+.inside-content{width:100%;max-width:580px;padding:24px 16px 60px;margin:0 auto;position:relative;z-index:5}
+.inside-hdr{text-align:center;margin-bottom:28px}
+.inside-hdr h2{font-family:'Dancing Script',cursive;font-size:clamp(20px,5vw,32px);color:var(--peach);text-shadow:0 2px 12px rgba(0,0,0,.5);margin-bottom:6px}
+.inside-hdr p{font-size:13px;color:rgba(249,196,160,.65)}
+
+/* Items grid */
+.items-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:14px}
+.box-item{
+  background:linear-gradient(145deg,rgba(255,250,240,.96),rgba(255,245,230,.9));
+  border-radius:18px;padding:20px 10px 16px;
+  display:flex;flex-direction:column;align-items:center;gap:9px;
+  cursor:pointer;position:relative;overflow:hidden;
+  box-shadow:0 6px 22px rgba(0,0,0,.3),0 0 0 1px rgba(255,220,180,.3);
+  transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .25s ease
+}
+.box-item:hover{transform:translateY(-10px) scale(1.04);box-shadow:0 18px 45px rgba(0,0,0,.4),0 0 0 2px rgba(244,167,185,.5)}
+.box-item:active{transform:scale(.96)}
+.item-ico{font-size:38px;line-height:1;filter:drop-shadow(0 4px 6px rgba(0,0,0,.12))}
+.item-lbl{font-family:'Playfair Display',serif;font-size:13px;font-weight:700;color:var(--txt);text-align:center;line-height:1.3}
+.item-dsc{font-size:11px;color:var(--txt-m);text-align:center;line-height:1.4;font-weight:300}
+.new-badge{position:absolute;top:8px;right:-18px;background:linear-gradient(135deg,var(--pink-d),#b03060);color:#fff;font-size:8.5px;font-weight:700;padding:3px 22px;transform:rotate(35deg);letter-spacing:.5px}
+
+/* ─── FEATURE OVERLAYS ─── */
+.feat{position:fixed;inset:0;z-index:100;opacity:0;pointer-events:none;transition:opacity .4s ease;overflow-y:auto}
+.feat.open{opacity:1;pointer-events:all}
+
+/* Back button */
+.back-btn{position:fixed;top:16px;left:16px;z-index:200;background:rgba(255,255,255,.92);backdrop-filter:blur(10px);border:none;border-radius:50px;padding:9px 20px;font-family:'Poppins',sans-serif;font-size:13px;font-weight:600;color:var(--pink-d);cursor:pointer;box-shadow:0 4px 18px rgba(0,0,0,.12);display:flex;align-items:center;gap:6px;transition:transform .2s ease}
+.back-btn:hover{transform:scale(1.06)}
+
+/* Section headers (shared) */
+.f-tag{font-family:'Dancing Script',cursive;font-size:20px;color:var(--pink-d);display:block;margin-bottom:8px}
+.f-title{font-family:'Playfair Display',serif;font-size:clamp(26px,5vw,42px);color:var(--txt);margin-bottom:12px}
+.f-sub{font-size:14px;color:var(--txt-m);line-height:1.8;font-weight:300;max-width:480px;margin:0 auto 40px}
+
+/* ─── FEATURE: TIMER ─── */
+#f-timer{background:linear-gradient(135deg,var(--pink-l) 0%,var(--peach-l) 100%);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px 60px;text-align:center}
+.timer-wrap{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin:32px 0}
+.timer-box{background:rgba(255,255,255,.78);backdrop-filter:blur(10px);border:1px solid rgba(244,167,185,.4);border-radius:16px;padding:14px 20px;min-width:80px;box-shadow:0 4px 20px var(--sh)}
+.timer-num{font-family:'Playfair Display',serif;font-size:clamp(30px,5vw,44px);font-weight:700;color:var(--pink-d);display:block;line-height:1}
+.timer-lbl{font-size:10px;text-transform:uppercase;letter-spacing:1.5px;color:var(--txt-m);margin-top:4px}
+.timer-heart{font-size:60px;animation:heartbeat 1.8s ease-in-out infinite}
+@keyframes heartbeat{0%,100%{transform:scale(1)}30%{transform:scale(1.18)}60%{transform:scale(.95)}}
+
+/* ─── FEATURE: LETTER ─── */
+#f-letter{background:linear-gradient(135deg,var(--pink-l),var(--peach-l));min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:80px 20px 60px}
+.letter-paper{background:var(--white);max-width:600px;width:100%;border-radius:20px;padding:clamp(28px,5vw,48px);box-shadow:0 20px 60px var(--sh2);position:relative;overflow:hidden}
+.letter-paper::before{content:'';position:absolute;top:0;left:0;right:0;height:7px;background:linear-gradient(90deg,var(--pink),var(--peach),var(--pink));border-radius:20px 20px 0 0}
+.letter-to{font-family:'Dancing Script',cursive;font-size:28px;color:var(--pink-d);margin-bottom:24px}
+.letter-body{font-size:15px;line-height:2;color:var(--txt-m);font-weight:300;white-space:pre-line}
+.letter-sign{margin-top:32px;font-family:'Dancing Script',cursive;font-size:24px;color:var(--pink-d);text-align:right}
+.letter-seal{text-align:center;font-size:40px;margin-top:20px}
+
+/* ─── FEATURE: TIMELINE ─── */
+#f-tl{background:var(--white);min-height:100vh;padding:80px 20px 60px}
+.tl-wrap{max-width:700px;margin:0 auto}
+.timeline{position:relative;padding:20px 0}
+.timeline::before{content:'';position:absolute;left:50%;transform:translateX(-50%);top:0;bottom:0;width:2px;background:linear-gradient(to bottom,var(--pink-l),var(--pink),var(--pink-l));border-radius:2px}
+.tl-item{display:flex;justify-content:flex-end;padding-right:calc(50% + 32px);margin-bottom:44px;position:relative}
+.tl-item:nth-child(even){justify-content:flex-start;padding-right:0;padding-left:calc(50% + 32px)}
+.tl-dot{position:absolute;left:50%;transform:translateX(-50%);top:18px;width:14px;height:14px;border-radius:50%;background:var(--pink);border:3px solid var(--white);box-shadow:0 0 0 3px var(--pink-l)}
+.tl-card{background:var(--pink-l);border-radius:18px;padding:20px 22px;max-width:280px;box-shadow:0 4px 20px var(--sh);border:1px solid rgba(244,167,185,.3)}
+.tl-emoji{font-size:24px;margin-bottom:8px}
+.tl-date{font-size:11px;text-transform:uppercase;letter-spacing:1.5px;color:var(--pink-d);font-weight:600;margin-bottom:4px}
+.tl-event{font-family:'Playfair Display',serif;font-size:17px;font-weight:600;color:var(--txt);margin-bottom:6px}
+.tl-desc{font-size:13px;color:var(--txt-m);line-height:1.7;font-weight:300}
+@media(max-width:600px){.timeline::before{left:20px}.tl-item,.tl-item:nth-child(even){justify-content:flex-start;padding-right:0;padding-left:52px}.tl-dot{left:20px}}
+
+/* ─── FEATURE: GALLERY ─── */
+#f-gal{background:var(--cream);min-height:100vh;padding:80px 20px 60px}
+.gal-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:24px;max-width:900px;margin:0 auto}
+.polaroid{background:var(--white);padding:12px 12px 38px;border-radius:3px;box-shadow:0 6px 28px var(--sh);transform:rotate(var(--r,-2deg));transition:transform .3s ease,box-shadow .3s ease;cursor:pointer;position:relative}
+.polaroid:hover{transform:rotate(0) scale(1.05) translateY(-6px);box-shadow:0 14px 40px var(--sh2);z-index:10}
+.polaroid img{width:100%;aspect-ratio:1;object-fit:cover;display:block;border-radius:2px}
+.pol-cap{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-family:'Dancing Script',cursive;font-size:15px;color:var(--txt-m)}
+
+/* ─── FEATURE: REASONS ─── */
+#f-reasons{background:var(--white);min-height:100vh;padding:80px 20px 60px}
+.flip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:22px;max-width:900px;margin:0 auto}
+.flip-card{perspective:1000px;height:200px;cursor:pointer}
+.flip-inner{position:relative;width:100%;height:100%;transform-style:preserve-3d;transition:transform .65s cubic-bezier(.4,.2,.2,1)}
+.flip-card.flipped .flip-inner,.flip-card:hover .flip-inner{transform:rotateY(180deg)}
+.flip-f,.flip-b{position:absolute;inset:0;border-radius:20px;backface-visibility:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center}
+.flip-f{background:linear-gradient(135deg,var(--pink-l),var(--peach-l));border:1px solid rgba(244,167,185,.4);box-shadow:0 4px 20px var(--sh)}
+.flip-b{background:linear-gradient(135deg,var(--pink-d),var(--peach));transform:rotateY(180deg);box-shadow:0 4px 20px var(--sh2)}
+.flip-ico{font-size:34px;margin-bottom:10px}
+.flip-ft{font-size:14px;font-weight:500;color:var(--txt);line-height:1.5}
+.flip-bt{font-size:13px;color:var(--white);line-height:1.7;font-weight:300}
+.flip-hint{font-size:10px;color:var(--gray,#aaa);margin-top:8px;text-transform:uppercase;letter-spacing:1px}
+
+/* ─── FEATURE: QUIZ ─── */
+#f-quiz{background:var(--peach-l);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:80px 20px 60px}
+.quiz-box{max-width:560px;width:100%;background:var(--white);border-radius:28px;padding:clamp(24px,5vw,44px);box-shadow:0 8px 40px var(--sh);border:1px solid rgba(244,167,185,.3)}
+.quiz-prog{display:flex;justify-content:space-between;align-items:center;margin-bottom:28px}
+.quiz-step{font-size:13px;color:var(--txt-m);font-weight:500}
+.qbar-w{flex:1;margin:0 14px;height:6px;background:var(--pink-l);border-radius:3px;overflow:hidden}
+.qbar{height:100%;background:linear-gradient(to right,var(--pink),var(--peach));border-radius:3px;transition:width .4s ease}
+.quiz-q{font-family:'Playfair Display',serif;font-size:clamp(17px,3vw,22px);color:var(--txt);margin-bottom:24px;line-height:1.5}
+.quiz-opts{display:flex;flex-direction:column;gap:12px}
+.qopt{padding:13px 18px;border:2px solid var(--pink-l);border-radius:14px;background:var(--white);cursor:pointer;font-family:'Poppins',sans-serif;font-size:14px;color:var(--txt);text-align:left;transition:all .25s ease}
+.qopt:hover:not(:disabled){border-color:var(--pink);background:var(--pink-l);transform:translateX(4px)}
+.qopt.correct{background:#d4edda;border-color:#28a745;color:#155724}
+.qopt.wrong{background:#f8d7da;border-color:#dc3545;color:#721c24}
+.quiz-result{text-align:center;display:none}
+.qr-emoji{font-size:56px;margin-bottom:16px}
+.qr-title{font-family:'Playfair Display',serif;font-size:24px;color:var(--txt);margin-bottom:10px}
+.qr-msg{font-size:14px;color:var(--txt-m);line-height:1.7;margin-bottom:24px}
+.qr-retry{background:linear-gradient(135deg,var(--pink),var(--pink-d));border:none;border-radius:50px;padding:12px 30px;color:#fff;font-size:15px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:500;transition:transform .2s}
+.qr-retry:hover{transform:scale(1.05)}
+
+/* ─── FEATURE: CAPSULE ─── */
+#f-caps{background:linear-gradient(135deg,#2d1b2e,#4a2050,#2d1b2e);min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:80px 20px}
+.caps-card{background:rgba(255,255,255,.08);backdrop-filter:blur(20px);border:1px solid rgba(255,255,255,.15);border-radius:28px;padding:clamp(32px,5vw,52px);max-width:460px;width:100%;text-align:center}
+.caps-ico{font-size:80px;cursor:pointer;transition:transform .3s ease;display:block;margin-bottom:20px}
+.caps-ico:hover{transform:scale(1.1) rotate(5deg)}
+.caps-title{font-family:'Playfair Display',serif;font-size:clamp(24px,5vw,36px);color:#fff;margin-bottom:12px}
+.caps-sub{font-size:14px;color:rgba(255,255,255,.6);line-height:1.7;margin-bottom:28px}
+.caps-btn{background:linear-gradient(135deg,var(--pink),var(--pink-d));border:none;border-radius:50px;padding:13px 34px;color:#fff;font-size:15px;cursor:pointer;font-family:'Poppins',sans-serif;font-weight:500;transition:transform .2s}
+.caps-btn:hover{transform:scale(1.06)}
+.caps-res{margin-top:20px;font-size:15px;color:var(--peach);font-style:italic;display:none}
+
+/* ─── FEATURE: WISH JAR ─── */
+#f-wish{background:linear-gradient(135deg,#1a1a2e,#16213e,#0f3460);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:80px 20px 60px}
+.wish-wrap{max-width:460px;width:100%;text-align:center}
+.wish-wrap .f-title{color:#fff}
+.wish-wrap .f-tag{color:rgba(249,196,160,.8)}
+.jar-ico{font-size:72px;animation:jarFloat 3.5s ease-in-out infinite;display:inline-block;margin:16px 0 24px}
+@keyframes jarFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-12px)}}
+.wish-row{display:flex;gap:10px;margin-bottom:24px}
+.wish-inp{flex:1;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.2);border-radius:12px;padding:12px 16px;font-family:'Poppins',sans-serif;font-size:14px;color:#fff;outline:none;transition:border-color .2s,background .2s}
+.wish-inp::placeholder{color:rgba(255,255,255,.38)}
+.wish-inp:focus{border-color:var(--pink);background:rgba(244,167,185,.12)}
+.wish-add{background:linear-gradient(135deg,var(--pink),var(--pink-d));border:none;border-radius:12px;padding:12px 18px;color:#fff;font-size:22px;cursor:pointer;transition:transform .2s}
+.wish-add:hover{transform:scale(1.12)}
+.wish-list{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;min-height:60px}
+.wish-bub{background:rgba(244,167,185,.2);border:1px solid rgba(244,167,185,.38);border-radius:50px;padding:8px 14px;font-size:12px;color:var(--pink-l);display:flex;align-items:center;gap:6px;animation:bubIn .4s cubic-bezier(.34,1.56,.64,1)}
+@keyframes bubIn{from{transform:scale(0);opacity:0}to{transform:scale(1);opacity:1}}
+.wish-x{color:rgba(255,255,255,.38);cursor:pointer;font-size:16px;line-height:1}
+.wish-x:hover{color:#fff}
+.wish-count{font-size:12px;color:rgba(255,255,255,.35);margin-top:16px}
+
+/* ─── FEATURE: TRANSFER UANG (WHATSAPP TRIGGER) ─── */
+#f-transfer{background:var(--cream);min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:80px 20px 60px}
+
+/* ─── MUSIC BTN ─── */
+#music-btn{position:fixed;bottom:22px;right:22px;z-index:99999;width:50px;height:50px;border-radius:50%;background:linear-gradient(135deg,var(--pink),var(--peach));border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 20px var(--sh2);transition:transform .3s,box-shadow .3s;font-size:20px;color:#fff}
+#music-btn:hover{transform:scale(1.1)}
+#music-btn.playing{animation:pulseRing 2s infinite}
+@keyframes pulseRing{0%{box-shadow:0 0 0 0 rgba(244,167,185,.6)}70%{box-shadow:0 0 0 14px rgba(244,167,185,0)}100%{box-shadow:0 0 0 0 rgba(244,167,185,0)}}
+</style>
+</head>
+<body>
+
+<div id="p-land" class="page active">
+  <audio id="bg-music" loop>
+    <source src="mou-koi.mp3" type="audio/mpeg">
+  </audio>
+
+  <p class="land-greeting">Ada sesuatu spesial untukmu... 🎁</p>
+
+  <div id="gbox-wrap" onclick="handleBoxClick()">
+    <div class="gbox" id="gbox">
+      <span class="sp sp1">✨</span>
+      <span class="sp sp2">⭐</span>
+      <span class="sp sp3">💫</span>
+      <span class="sp sp4">✨</span>
+
+      <div class="gbox-lid" id="gbox-lid">
+        <span class="lid-bow" id="lid-bow">🎀</span>
+      </div>
+      <div class="gbox-body">
+        <div class="body-rib-h"></div>
+      </div>
+    </div>
+  </div>
+
+  <p class="land-hint" id="land-hint">✨ Ketuk untuk membuka ✨</p>
+</div>
+
+<div id="p-inside" class="page hidden">
+  <div class="box-rim">
+    <span class="bow-rim">🎀</span>
+  </div>
+
+  <div class="inside-content">
+    <div class="inside-hdr">
+      <h2>Hei, ada hadiah di dalam sini! 💝</h2>
+      <p>Pilih salah satu untuk membukanya</p>
+    </div>
+
+    <div class="items-grid">
+      <div class="box-item" onclick="openFeat('timer')">
+        <span class="item-ico">⏱️</span>
+        <span class="item-lbl">Penghitung Waktu</span>
+        <span class="item-dsc">Sudah berapa lama kita bersama</span>
+      </div>
+      <div class="box-item" onclick="openFeat('letter')">
+        <span class="item-ico">💌</span>
+        <span class="item-lbl">Surat Cinta</span>
+        <span class="item-dsc">Sebuah surat langsung dari hatiku</span>
+      </div>
+      <div class="box-item" onclick="openFeat('tl')">
+        <span class="item-ico">📜</span>
+        <span class="item-lbl">Garis Waktu</span>
+        <span class="item-dsc">Perjalanan kenangan kita bersama</span>
+      </div>
+      <div class="box-item" onclick="openFeat('gal')">
+        <span class="item-ico">🖼️</span>
+        <span class="item-lbl">Galeri Kenangan</span>
+        <span class="item-dsc">Foto-foto yang menyimpan cerita</span>
+      </div>
+      <div class="box-item" onclick="openFeat('reasons')">
+        <span class="item-ico">💝</span>
+        <span class="item-lbl">Mengapa Kucintai</span>
+        <span class="item-dsc">Balik kartu & temukan rahasianya</span>
+      </div>
+      <div class="box-item" onclick="openFeat('quiz')">
+        <span class="item-ico">🃏</span>
+        <span class="item-lbl">Kuis Cinta</span>
+        <span class="item-dsc">Seberapa kenal kamu denganku?</span>
+      </div>
+      <div class="box-item" onclick="openFeat('caps')">
+        <span class="item-ico">🔒</span>
+        <span class="item-lbl">Kapsul Waktu</span>
+        <span class="item-dsc">Sebuah rahasia menantimu</span>
+      </div>
+      <div class="box-item" onclick="openFeat('wish')">
+        <span class="item-ico">⭐</span>
+        <span class="item-lbl">Toples Bintang</span>
+        <span class="item-dsc">Simpan harapan & mimpi kita bersama</span>
+      </div>
+      <div class="box-item" onclick="openFeat('transfer')">
+        <span class="item-ico">💸</span>
+        <span class="item-lbl">Kado Pengganti</span>
+        <span class="item-dsc">Kompensasi karena kadonya telat</span>
+        <span class="new-badge">PENTING 🚨</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="f-timer" class="feat">
+  <button class="back-btn" onclick="closeFeat()">← Kembali ke Kotak</button>
+  <div style="text-align:center;z-index:2;padding:80px 20px 60px;width:100%">
+    <span class="f-tag">Bersama Sejak</span>
+    <h2 class="f-title">Waktu Kita 💕</h2>
+    <p class="f-sub">Setiap detik bersamamu adalah hadiah yang tak ternilai.</p>
+    <div class="timer-heart">💓</div>
+    <div class="timer-wrap">
+      <div class="timer-box"><span class="timer-num" id="t-years">0</span><span class="timer-lbl">Tahun</span></div>
+      <div class="timer-box"><span class="timer-num" id="t-months">0</span><span class="timer-lbl">Bulan</span></div>
+      <div class="timer-box"><span class="timer-num" id="t-days">0</span><span class="timer-lbl">Hari</span></div>
+      <div class="timer-box"><span class="timer-num" id="t-hours">0</span><span class="timer-lbl">Jam</span></div>
+      <div class="timer-box"><span class="timer-num" id="t-mins">0</span><span class="timer-lbl">Menit</span></div>
+    </div>
+    <p style="font-family:'Dancing Script',cursive;font-size:20px;color:var(--pink-d);margin-top:16px">...dan setiap menitnya aku semakin mencintaimu 🌸</p>
+  </div>
+</div>
+
+<div id="f-letter" class="feat">
+  <button class="back-btn" onclick="closeFeat()">← Kembali ke Kotak</button>
+  <div style="width:100%;max-width:620px;margin:0 auto;position:relative;z-index:2">
+    <div style="text-align:center;margin-bottom:28px">
+      <span class="f-tag">Langsung Dari Hatiku</span>
+      <h2 class="f-title">Surat Cinta Untukmu 💌</h2>
+    </div>
+    <div class="letter-paper">
+      <div class="letter-to">Untuk Kamu, Sayang...</div>
+      <div class="letter-body">Kalau kata-kata bisa menggambarkan betapa berharganya kamu bagiku, aku akan menulis ribuan halaman. Tapi izinkan aku memulai dari yang sederhana.
+
+Terima kasih sudah ada. Terima kasih sudah memilih untuk ada di sini, di hari baik maupun hari yang berat. Kamu tidak tahu betapa seringnya kehadiranmu saja sudah cukup untuk membuatku merasa semuanya baik-baik saja.
+
+Aku mencintai caramu tertawa. Aku mencintai matamu saat kamu serius. Aku mencintai kamu yang tidak sempurna, karena di ketidaksempurnaan itulah aku menemukan alasan untuk semakin mencintaimu setiap harinya.
+
+Kamu adalah orang yang ingin aku ceritakan semua hal lucu yang aku temui. Kamu adalah suara yang ingin aku dengar saat pagi dan malam. Kamu adalah rumah.
+
+Aku tidak tahu apa yang menungguku di masa depan, tapi aku tahu satu hal — aku ingin melewatinya bersamamu.</div>
+      <div class="letter-sign">Yang Selalu Mencintaimu ❤️</div>
+      <div class="letter-seal">💌</div>
+    </div>
+  </div>
+</div>
+
+<div id="f-tl" class="feat">
+  <button class="back-btn" onclick="closeFeat()">← Kembali ke Kotak</button>
+  <div class="tl-wrap" style="padding-top:80px">
+    <div style="text-align:center;margin-bottom:40px">
+      <span class="f-tag">Perjalanan Kita</span>
+      <h2 class="f-title">Kenangan Bersama 🌸</h2>
+      <p class="f-sub">Setiap momen yang kita lalui bersama selalu ada di hatiku.</p>
+    </div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-emoji">🌟</div>
+          <div class="tl-date">Awal Segalanya</div>
+          <div class="tl-event">Pertama Kali Bertemu</div>
+          <div class="tl-desc">Saat itu aku belum tahu bahwa kamu akan jadi bagian terpenting hidupku.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-emoji">💕</div>
+          <div class="tl-date">Momen Bersejarah</div>
+          <div class="tl-event">Hari Kita Jadian</div>
+          <div class="tl-desc">Hari itu aku merasa jantungku berdegup lebih kencang dari biasanya. Dan masih terasa sampai sekarang.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-emoji">🌅</div>
+          <div class="tl-date">Kenangan Tak Terlupakan</div>
+          <div class="tl-event">Petualangan Pertama Kita</div>
+          <div class="tl-desc">Tertawa bersama di perjalanan itu — itu adalah salah satu momen paling bahagia yang aku ingat.</div>
+        </div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-dot"></div>
+        <div class="tl-card">
+          <div class="tl-emoji">✨</div>
+          <div class="tl-date">Masih Berlanjut...</div>
+          <div class="tl-event">Cerita yang Belum Selesai</div>
+          <div class="tl-desc">Masih banyak bab yang akan kita tulis bersama. Aku tidak sabar untuk setiap halamannya.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="f-gal" class="feat">
+  <button class="back-btn" onclick="closeFeat()">← Kembali ke Kotak</button>
+  <div style="padding-top:80px;width:100%">
+    <div style="text-align:center;margin-bottom:36px">
+      <span class="f-tag">Kenangan Kita</span>
+      <h2 class="f-title">Galeri Memori ✨</h2>
+      <p class="f-sub">Foto-foto yang menyimpan ribuan kata tak terucap.</p>
+    </div>
+    <div class="gal-grid" style="padding:0 20px">
+      <div class="polaroid" style="--r:-3deg">
+        <img src="foto1.jpeg" alt="kenangan 1" loading="lazy">
+        <div class="pol-cap">Momen Dulu Banget 🌸</div>
+      </div>
+      <div class="polaroid" style="--r:2deg">
+        <img src="foto2.jpeg" alt="kenangan 2" loading="lazy">
+        <div class="pol-cap">Senyummu, duniaku ☀️</div>
+      </div>
+      <div class="polaroid" style="--r:-1.5deg">
+        <img src="foto3.jpeg" alt="kenangan 3" loading="lazy">
+        <div class="pol-cap">Petualangan kita 🗺️</div>
+      </div>
+      <div class="polaroid" style="--r:3deg">
+        <img src="foto4.jpeg" alt="kenangan 4" loading="lazy">
+        <div class="pol-cap">Selalu bersama 💕</div>
+      </div>
+      <div class="polaroid" style="--r:-2deg">
+        <img src="foto5.jpeg" alt="kenangan 5" loading="lazy">
+        <div class="pol-cap">Kerja bersamamu 😄</div>
+      </div>
+      <div class="polaroid" style="--r:1deg">
+        <img src="foto6.jpeg" alt="kenangan 6" loading="lazy">
+        <div class="pol-cap">Main Barengg 🌅</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="f-reasons" class="feat">
+  <button class="back-btn" onclick="closeFeat()">← Kembali ke Kotak</button>
+  <div style="padding-top:80px;width:100%">
+    <div style="text-align:center;margin-bottom:36px">
+      <span class="f-tag">Dari Hatiku</span>
+      <h2 class="f-title">Mengapa Aku Mencintaimu 💝</h2>
+      <p class="f-sub">Klik setiap kartu untuk melihat pesannya yang tersembunyi.</p>
+    </div>
+    <div class="flip-grid" style="padding:0 20px">
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-f"><div class="flip-ico">😄</div><div class="flip-ft">Tawamu yang Menular</div><div class="flip-hint">↩ klik untuk buka</div></div>
+          <div class="flip-b"><div class="flip-bt">Setiap kali kamu tertawa, semua masalahku terasa menghilang. Suara itu adalah musik terindah untukku.</div></div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-f"><div class="flip-ico">💪</div><div class="flip-ft">Kekuatanmu</div><div class="flip-hint">↩ klik untuk buka</div></div>
+          <div class="flip-b"><div class="flip-bt">Kamu kuat tanpa kamu sadari. Caramu menghadapi hidup membuatku kagum setiap hari.</div></div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-f"><div class="flip-ico">🤗</div><div class="flip-ft">Pelukan Hangatmu</div><div class="flip-hint">↩ klik untuk buka</div></div>
+          <div class="flip-b"><div class="flip-bt">Di dalam pelukanmu adalah tempat paling aman di dunia ini. Aku selalu ingin kembali ke sana.</div></div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-f"><div class="flip-ico">🌙</div><div class="flip-ft">Kamu di Malam Hari</div><div class="flip-hint">↩ klik untuk buka</div></div>
+          <div class="flip-b"><div class="flip-bt">Saat kamu ngantuk dan matamu setengah terpejam — itu adalah pemandangan paling menggemaskan yang pernah aku lihat.</div></div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-f"><div class="flip-ico">🧠</div><div class="flip-ft">Cara Pikiranmu Bekerja</div><div class="flip-hint">↩ klik untuk buka</div></div>
+          <div class="flip-b"><div class="flip-bt">Kamu pintar, kreatif, dan punya perspektif unik. Berbicara denganmu selalu membuatku ingin tahu lebih tentang dunia.</div></div>
+        </div>
+      </div>
+      <div class="flip-card" onclick="this.classList.toggle('flipped')">
+        <div class="flip-inner">
+          <div class="flip-f"><div class="flip-ico">💖</div><div class="flip-ft">Hatimu yang Baik</div><div class="flip-hint">↩ klik untuk buka</div></div>
+          <div class="flip-b"><div class="flip-bt">Kebaikan yang kamu tunjukkan ke orang-orang di sekitarmu — itulah salah satu hal yang membuatku jatuh cinta padamu.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="f-quiz" class="feat">
+  <button class="back-btn" onclick="closeFeat()">← Kembali ke Kotak</button>
+  <div style="width:100%;padding-top:80px;display:flex;flex-direction:column;align-items:center">
+    <div style="text-align:center;margin-bottom:28px">
+      <span class="f-tag">Seberapa Kenal Kita?</span>
+      <h2 class="f-title">Kuis Pasangan 💝</h2>
+    </div>
+    <div class="quiz-box">
+      <div id="quiz-content">
+        <div class="quiz-prog">
+          <span class="quiz-step" id="quiz-step-text">Soal 1 / 3</span>
+          <div class="qbar-w"><div class="qbar" id="quiz-bar" style="width:33%"></div></div>
+        </div>
+        <div class="quiz-q" id="quiz-question">Memuat soal...</div>
+        <div class="quiz-opts" id="quiz-options"></div>
+      </div>
+      <div class="quiz-result" id="quiz-result">
+        <div class="qr-emoji" id="quiz-emoji">🎉</div>
+        <div class="qr-title" id="quiz-result-title">Luar Biasa!</div>
+        <div class="qr-msg" id="quiz-result-msg"></div>
+        <button class="qr-retry" onclick="initQuiz()">Coba Lagi 🔄</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="f-caps" class="feat">
+  <button class="back-btn" onclick="closeFeat()">← Kembali ke Kotak</button>
+  <div style="width:100%;padding-top:80px;display:flex;flex-direction:column;align-items:center">
+    <div style="text-align:center;margin-bottom:28px">
+      <span class="f-tag" style="color:var(--peach)">Sebuah Kejutan</span>
+      <h2 class="f-title" style="color:#fff">Kapsul Waktu 🔒</h2>
+    </div>
+    <div class="caps-card">
+      <span class="caps-ico" onclick="openCapsule()">🎁🔒</span>
+      <div class="caps-title">Ada sesuatu menunggumu di sini...</div>
+      <div class="caps-sub">Kado dan kejutan spesial ini sudah aku siapkan dengan penuh cinta. Tapi kita harus bersabar dulu — ini akan terbuka tepat saat kita bertemu lagi.</div>
+      <button class="caps-btn" onclick="openCapsule()">Buka Kapsul Waktu</button>
+      <div class="caps-res" id="caps-res">
+        📅 Kapsul ini akan terbuka pada:<br>
+        <strong id="caps-date" style="color:var(--peach);font-size:18px;display:block;margin-top:8px"></strong>
+        <em style="font-size:13px;color:rgba(255,255,255,.5);display:block;margin-top:8px">"Hal-hal terbaik layak untuk ditunggu. Dan kamu layak mendapat yang terbaik." 🌸</em>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="f-wish" class="feat">
+  <button class="back-btn" onclick="closeFeat()">← Kembali ke Kotak</button>
+  <div class="wish-wrap" style="padding-top:80px">
+    <span class="f-tag">Harapan & Mimpi</span>
+    <h2 class="f-title">Toples Bintang ⭐</h2>
+    <p class="f-sub" style="color:rgba(255,255,255,.45)">Tulis harapan dan mimpi kita. Setiap bintang adalah doa kecil yang kita titipkan bersama.</p>
+    <span class="jar-ico">🫙</span>
+    <div class="wish-row">
+      <input class="wish-inp" id="wish-input" type="text" placeholder="Tulis harapan kamu..." maxlength="60" onkeydown="if(event.key==='Enter')addWish()">
+      <button class="wish-add" onclick="addWish()">+</button>
+    </div>
+    <div class="wish-list" id="wish-list"></div>
+    <p class="wish-count" id="wish-count">0 bintang di dalam toples</p>
+  </div>
+</div>
+
+<div id="f-transfer" class="feat">
+  <button class="back-btn" onclick="closeFeat()">← Kembali ke Kotak</button>
+  <div style="width:100%;display:flex;flex-direction:column;align-items:center;">
+    <div style="text-align:center;margin-bottom:28px">
+      <span class="f-tag">Khusus Hari Ini</span>
+      <h2 class="f-title">Kompensasi Kado 💸</h2>
+      <p class="f-sub">Karena kadonya nggak ada, pencet tombol di bawah buat konfirmasi bayar denda ke aku ya! 😝</p>
+    </div>
+    <div style="background:var(--white);padding:35px 25px;border-radius:24px;box-shadow:0 10px 40px var(--sh2);text-align:center;max-width:400px;width:90%;border:1px solid rgba(244,167,185,.3)">
+      <div style="font-size:65px;margin-bottom:12px;animation:pulseRing 2s infinite;display:inline-block;border-radius:50%">💬</div>
+      <div style="font-family:'Playfair Display',serif;font-size:19px;font-weight:700;margin-bottom:24px;color:var(--txt);line-height:1.4">Kirim pesan WhatsApp sekarang buat nagih Rp50.000!</div>
+      
+      <button class="qr-retry" style="font-size:16px;padding:14px 34px;width:100%" onclick="window.open('https://wa.me/6282231190080?text=Halo%20sayang!%20%F0%9F%91%8B%20Sebagai%20ganti%20kado%20ulang%20tahunku%20yang%20belum%20ada%2C%20jangan%20lupa%20transfer%20kompensasi%20Rp50.000%20ke%20aku%20sekarang%20juga%20ya!%20Ditunggu%20loh%20%E2%9C%A8%F0%9F%92%B8', '_blank')">
+        Tagih via WhatsApp 🚀
+      </button>
+    </div>
+  </div>
+</div>
+
+<button id="music-btn" onclick="toggleMusic()">🎵</button>
+
+<script>
+// ════════════════════════════════════════════
+// KONFIGURASI — UBAH BAGIAN INI
+// ════════════════════════════════════════════
+
+// TANGGAL JADIAN (Format: YYYY-MM-DD)
+const START_DATE = new Date('2025-08-07T00:00:00');
+
+// KAPAN KAPSUL WAKTU TERBUKA (hari dari sekarang)
+const CAPSULE_DAYS = 14;
+
+// DATA KUIS — ubah pertanyaan, pilihan, dan jawaban
+const QUIZ_DATA = [
+  { question:"Di mana kita pertama kali bertemu?", options:["Di kampus","Lomba","Di mall","Lewat teman"], correct:1 },
+  { question:"Apa makanan favoritku?", options:["Gacoan","Bakso","Soto","Nasi padang"], correct:0 },
+  { question:"Film apa yang pertama kali kita tonton bersama?", options:["Interstellar","La La Land","Avengers","Sore"], correct:3 }
+];
+
+const QUIZ_RESULTS = {
+  perfect:{ emoji:'🎉💖', title:'Sempurna! Kamu Kenal Aku Banget!', msg:'Wah, kamu jawab semua dengan benar! Ini bukti bahwa kamu benar-benar memperhatikanku.' },
+  good:   { emoji:'😊🌸', title:'Hampir Sempurna!', msg:'Kamu masih ingat banyak hal tentang aku! Mungkin kita perlu lebih banyak waktu bersama~' },
+  low:    { emoji:'🥺💌', title:'Hehe, Masih Belajar ya?', msg:'Tidak apa-apa sayang! Yang penting kita terus saling mengenal dan tumbuh bersama.' }
+};
+
+// ════════════════════════════════════════════
+// STATE & INIT
+// ════════════════════════════════════════════
+let boxOpened = false;
+let openedFeat = null;
+let playing = false;
+
+// Wobble the box every 4 seconds
+setTimeout(wobble, 2500);
+setInterval(wobble, 4500);
+
+function wobble() {
+  if (boxOpened) return;
+  const gbox = document.getElementById('gbox');
+  gbox.classList.remove('wobble');
+  void gbox.offsetWidth;
+  gbox.classList.add('wobble');
+}
+
+// Floating background emojis
+const flyEmojis = ['🌸','💕','✨','🌷','💖','🎀','⭐','💫'];
+function spawnFlyEmoji() {
+  const e = document.createElement('div');
+  e.className = 'fly-e';
+  e.textContent = flyEmojis[Math.floor(Math.random()*flyEmojis.length)];
+  e.style.left = Math.random()*100 + 'vw';
+  e.style.animationDuration = (Math.random()*10+8) + 's';
+  e.style.animationDelay = Math.random()*3 + 's';
+  e.style.fontSize = (Math.random()*10+12) + 'px';
+  document.getElementById('p-land').appendChild(e);
+  setTimeout(()=>e.remove(), 20000);
+}
+setInterval(spawnFlyEmoji, 2000);
+
+// ════════════════════════════════════════════
+// BOX OPEN ANIMATION + AUTO PLAY MUSIC
+// ════════════════════════════════════════════
+function handleBoxClick() {
+  if (boxOpened) return;
+  boxOpened = true;
+  document.getElementById('land-hint').classList.add('hide');
+  document.getElementById('gbox').classList.add('opening');
+  launchConfetti(document.getElementById('gbox-wrap'));
+
+  // TRIGGER LAGU AGAR LANGSUNG BERPUTAR PAS KADO DIKLIK!
+  const m = document.getElementById('bg-music');
+  const btn = document.getElementById('music-btn');
+  m.play().then(() => {
+    playing = true;
+    btn.textContent = '🎶';
+    btn.classList.add('playing');
+  }).catch((e) => console.log("Gagal memutar lagu otomatis:", e));
+
+  setTimeout(goInside, 1100);
+}
+
+function goInside() {
+  document.getElementById('p-land').classList.remove('active');
+  document.getElementById('p-land').classList.add('hidden');
+  document.getElementById('p-inside').classList.remove('hidden');
+  document.getElementById('p-inside').classList.add('active');
+}
+
+// ════════════════════════════════════════════
+// FEATURE OPEN / CLOSE
+// ════════════════════════════════════════════
+function openFeat(id) {
+  const el = document.getElementById('f-'+id);
+  if (!el) return;
+  openedFeat = id;
+  el.classList.add('open');
+  el.scrollTop = 0;
+}
+
+function closeFeat() {
+  if (openedFeat) {
+    document.getElementById('f-'+openedFeat).classList.remove('open');
+    openedFeat = null;
+  }
+}
+
+// ════════════════════════════════════════════
+// CONFETTI
+// ════════════════════════════════════════════
+const CFCOLORS = ['#f4a7b9','#f9c4a0','#ffd700','#ff6b9d','#fde8ef','#fff','#e07a95'];
+function launchConfetti(origin) {
+  const rect = origin.getBoundingClientRect();
+  const cx = rect.left + rect.width/2;
+  const cy = rect.top + rect.height/2;
+  for (let i=0;i<80;i++) {
+    const c = document.createElement('div');
+    c.className = 'cft';
+    c.style.cssText = `
+      left:${cx}px; top:${cy}px;
+      background:${CFCOLORS[Math.floor(Math.random()*CFCOLORS.length)]};
+      width:${Math.random()*10+5}px; height:${Math.random()*10+5}px;
+      border-radius:${Math.random()>0.5?'50%':'2px'};
+      animation-duration:${Math.random()*2+1.5}s;
+      animation-delay:${Math.random()*.5}s;
+      transform-origin:${Math.random()*100}% ${Math.random()*100}%;
+      margin-left:${(Math.random()-0.5)*200}px;
+    `;
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(), 4000);
+  }
+}
+
+// ════════════════════════════════════════════
+// TIMER
+// ════════════════════════════════════════════
+function updateTimer() {
+  let diff = new Date() - START_DATE;
+  if (diff < 0) diff = 0;
+  const yr = Math.floor(diff/(1000*60*60*24*365.25)); diff -= yr*(1000*60*60*24*365.25);
+  const mo = Math.floor(diff/(1000*60*60*24*30.44)); diff -= mo*(1000*60*60*24*30.44);
+  const dy = Math.floor(diff/(1000*60*60*24)); diff -= dy*(1000*60*60*24);
+  const hr = Math.floor(diff/(1000*60*60)); diff -= hr*(1000*60*60);
+  const mn = Math.floor(diff/(1000*60));
+  document.getElementById('t-years').textContent = yr;
+  document.getElementById('t-months').textContent = mo;
+  document.getElementById('t-days').textContent = dy;
+  document.getElementById('t-hours').textContent = hr;
+  document.getElementById('t-mins').textContent = mn;
+}
+updateTimer();
+setInterval(updateTimer, 30000);
+
+// ════════════════════════════════════════════
+// QUIZ
+// ════════════════════════════════════════════
+function initQuiz() {
+  qIdx=0; qScore=0;
+  document.getElementById('quiz-content').style.display='block';
+  document.getElementById('quiz-result').style.display='none';
+  showQ();
+}
+function showQ() {
+  const q = QUIZ_DATA[qIdx];
+  document.getElementById('quiz-step-text').textContent=`Soal ${qIdx+1} / ${QUIZ_DATA.length}`;
+  document.getElementById('quiz-bar').style.width=((qIdx+1)/QUIZ_DATA.length*100)+'%';
+  document.getElementById('quiz-question').textContent=q.question;
+  const wrap = document.getElementById('quiz-options');
+  wrap.innerHTML='';
+  q.options.forEach((opt,i)=>{
+    const b = document.createElement('button');
+    b.className='qopt'; b.textContent=opt;
+    b.onclick=()=>answerQ(i,b);
+    wrap.appendChild(b);
+  });
+}
+function answerQ(idx,btn) {
+  const q=QUIZ_DATA[qIdx];
+  document.querySelectorAll('#f-quiz .qopt').forEach(b=>b.disabled=true);
+  if (idx===q.correct) { btn.classList.add('correct'); qScore++; }
+  else { btn.classList.add('wrong'); document.querySelectorAll('#f-quiz .qopt')[q.correct].classList.add('correct'); }
+  setTimeout(()=>{ qIdx++; qIdx<QUIZ_DATA.length?showQ():showQResult(); }, 1100);
+}
+function showQResult() {
+  document.getElementById('quiz-content').style.display='none';
+  const r=document.getElementById('quiz-result');
+  r.style.display='block';
+  const res = qScore===QUIZ_DATA.length?QUIZ_RESULTS.perfect:qScore>=Math.ceil(QUIZ_DATA.length/2)?QUIZ_RESULTS.good:QUIZ_RESULTS.low;
+  document.getElementById('quiz-emoji').textContent=res.emoji;
+  document.getElementById('quiz-result-title').textContent=res.title;
+  document.getElementById('quiz-result-msg').textContent=`Skor kamu: ${qScore}/${QUIZ_DATA.length}. ${res.msg}`;
+}
+initQuiz();
+
+// ════════════════════════════════════════════
+// CAPSULE
+// ════════════════════════════════════════════
+function openCapsule() {
+  const unlock = new Date();
+  unlock.setDate(unlock.getDate()+CAPSULE_DAYS);
+  document.getElementById('caps-date').textContent = unlock.toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('caps-res').style.display='block';
+}
+
+// ════════════════════════════════════════════
+// WISH JAR
+// ════════════════════════════════════════════
+const wishes = [];
+function addWish() {
+  const inp = document.getElementById('wish-input');
+  const txt = inp.value.trim();
+  if (!txt) return;
+  wishes.push(txt);
+  inp.value='';
+  renderWishes();
+  launchWishStar();
+}
+function removeWish(i) {
+  wishes.splice(i,1);
+  renderWishes();
+}
+function renderWishes() {
+  const list = document.getElementById('wish-list');
+  list.innerHTML = wishes.map((w,i)=>`
+    <div class="wish-bub">
+      ⭐ ${w}
+      <span class="wish-x" onclick="removeWish(${i})">×</span>
+    </div>
+  `).join('');
+  document.getElementById('wish-count').textContent = `${wishes.length} bintang di dalam toples ✨`;
+}
+function launchWishStar() {
+  const jar = document.querySelector('#f-wish .jar-ico');
+  if (!jar) return;
+  const rect = jar.getBoundingClientRect();
+  for (let i=0;i<15;i++) {
+    const s = document.createElement('div');
+    s.style.cssText = `
+      position:fixed;z-index:9999;pointer-events:none;
+      font-size:${Math.random()*16+10}px;
+      left:${rect.left+rect.width/2}px;
+      top:${rect.top}px;
+      opacity:0;
+      animation:starBurst .8s ease forwards;
+      animation-delay:${Math.random()*.3}s;
+      --tx:${(Math.random()-0.5)*150}px;
+      --ty:${-(Math.random()*80+40)}px;
+    `;
+    s.textContent='⭐';
+    document.body.appendChild(s);
+    setTimeout(()=>s.remove(),1200);
+  }
+}
+const sb = document.createElement('style');
+sb.textContent=`@keyframes starBurst{0%{opacity:0;transform:translate(0,0) scale(0)}50%{opacity:1;transform:translate(calc(var(--tx)*.5),calc(var(--ty)*.5)) scale(1.2)}100%{opacity:0;transform:translate(var(--tx),var(--ty)) scale(.5)}}`;
+document.head.appendChild(sb);
+
+// ════════════════════════════════════════════
+// MUSIC
+// ════════════════════════════════════════════
+function toggleMusic() {
+  const m=document.getElementById('bg-music');
+  const btn=document.getElementById('music-btn');
+  if (playing) { m.pause(); btn.textContent='🎵'; btn.classList.remove('playing'); }
+  else { m.play().catch(()=>{}); btn.textContent='🎶'; btn.classList.add('playing'); }
+  playing=!playing;
+}
+</script>
+</body>
+</html>
